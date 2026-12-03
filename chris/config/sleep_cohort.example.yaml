@@ -1,0 +1,20 @@
+# =============================================================================
+# Aim 3 Overnight Sleep Cohort Manifest (Example Template)
+# Copy to config/sleep_cohort.yaml and populate with your overnight EDF files.
+# =============================================================================
+
+patients:
+  SUB-01:
+    edf: /path/to/sleep/SUB-01_night1.edf
+    trig: /path/to/sleep/SUB-01_night1.trig_indep.csv   # optional stimulation trigger CSV (column: idx)
+    labels: /path/to/labels/SUB-01.labels.csv           # optional MNI labels for WM-SD localization
+    scalp: ["C4", "C3", "Cz", "Fz"]
+    eeg_name: "C4"
+    pairs:
+      CM: [["CMT1", "CMT2"]]
+      Frontal: [["F1", "F2"], ["F3", "F4"]]
+      Parietal: [["P1", "P2"]]
+      Temporal: [["T1", "T2"]]
+      Occipital: [["O1", "O2"]]
+      Insula: [["INS1", "INS2"]]
+      Cingulate: [["ACC1", "ACC2"]]

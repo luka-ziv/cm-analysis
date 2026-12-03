@@ -1,0 +1,4 @@
+rec_id,state,tmin_min,tmax_min
+# Example:
+# SUB-03_anesthesia_and_pacu,ANES,2.0,12.0
+# SUB-03_anesthesia_and_pacu,PACU,45.0,55.0

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+derivatives/
+atlases/*.nii*
+atlases/*.txt
+config/config.yaml
+config/sleep_cohort.yaml
+config/region_overrides.csv
+config/state_windows.csv
+*.EDF
+*.edf

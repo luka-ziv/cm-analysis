@@ -1,0 +1,120 @@
+# =============================================================================
+# cm_light: Example Configuration Template (Aims 1-3)
+# Copy to config/config.yaml and update `paths` and `r1_awake.recordings`
+# to match your local dataset locations.
+# =============================================================================
+
+paths:
+  # Root folders containing EDF recordings and electrode metadata
+  r1_root: /path/to/ieeg_awake_root
+  anesthesia_root: /path/to/anesthesia_root
+  anesthesia_audit: /path/to/anesthesia_root/anesthesia_audit.csv   # columns: patient, phase, edf_path
+
+  # Optional Aim 3 overnight sleep cohort manifest (see config/sleep_cohort.example.yaml)
+  sleep_cohort: config/sleep_cohort.example.yaml
+
+  # Output directories (relative to repo root or absolute)
+  derivatives: derivatives/wm_normalized
+  figures: derivatives/figures_wm_normalized
+
+  # AAL3 1 mm MNI atlas (download AAL3v1_1mm from https://www.oxcns.org/aal3.html)
+  atlas_nii: atlases/AAL3v1_1mm.nii.gz
+  atlas_labels: atlases/AAL3v1_1mm.nii.txt
+
+  # Optional manual override CSVs (set to null if unused)
+  state_windows_override: config/state_windows.example.csv
+  region_override: config/region_overrides.example.csv
+
+  # Optional curated CM / VS target contact lists and shared MNI labels folder
+  curated_cm: null        # CSV columns: seeg_id, thalamic_contact, targeted_nucleus
+  curated_vs: null        # CSV columns: seeg_id, vs_contact
+  coords_labels_dir: null # Folder containing SEEG-<ID>.labels.csv files
+
+n_jobs: 4
+
+r1_awake:
+  state: awake
+  max_minutes: null
+  recordings:
+    - {patient: SUB-01, edf: SUB-01/SUB-01_awake.edf, labels: SUB-01/SUB-01.labels.csv}
+    - {patient: SUB-02, edf: SUB-02/SUB-02_awake.edf, labels: SUB-02/SUB-02.labels.csv}
+    # Optional dedicated awake baseline for Aim 2 surgical subjects:
+    # - {patient: SUB-03, edf: SUB-03/SUB-03_ward.edf, kind: aim2_awake, tmin_min: 0.0, tmax_min: 15.0}
+
+anesthesia:
+  # Optional mapping from canonical anesthesia shaft names (CM/VS) to MNI labels files
+  coords_from: {}
+  # Example:
+  #   SUB-03: {labels: SUB-03/SUB-03.labels.csv, prefix_map: {CM: T1CM, VS: F2VS}}
+  window_minutes: 10
+  awake_keywords: ["eyes open", "respond", "talking", "awake"]
+  exclude_annotations:
+    - {pattern: "^\\s*\\d+\\s+(?:red|gray|grey|orange|blue|brown|green|black|yellow|white|purple|pink)\\s*$", pad_before: 15, pad_after: 45}
+    - {pattern: "testing leads|disregard ca?h?nnel labels", pad_before: 0, pad_after: 60}
+    - {pattern: "breakout box|headbox|impedance", pad_before: 5, pad_after: 30}
+    - {pattern: "^start recording|connected wires|headbox reconnected", pad_before: 0, pad_after: 120}
+  rule_based_target_contacts: [1, 2]
+  quality_scan:
+    block_s: 30
+    max_line_ratio: 0.5
+    min_std: 1.0e-6
+    max_std: 2.0e-3
+
+localization:
+  cm_shaft_regex: "(^|[0-9LR])CM"
+  vs_shaft_regex: "(^|[0-9LR])VS"
+  thalamus_radius_mm: 3.0
+  cm_max_contacts: 2
+  gray_radius_mm: 2.0
+
+preprocessing:
+  line_freq: 60.0
+  highpass: 0.5
+  resample_sfreq: 256.0
+  # Normalization mode:
+  #   "wm_sd"      (default) divide every bipolar pair by recording median clean MNI WM SD
+  #   "channel_sd" divide each bipolar pair by its own clean broadband SD (Aim 3 uses pooled_sd)
+  #   "pooled_sd"  divide Aim 3 pairs by region-balanced patient-pooled SD
+  #   "none"       keep raw physical units (uV)
+  normalize_mode: wm_sd
+  wm_max_sd_uv: 500.0
+  epoch_len: 4.0
+  ptp_mad_k: 6.0
+  flat_std: 1.0e-7
+  max_bad_channel_frac: 0.3
+  bad_logvar_z: 5.0
+  bad_line_ratio: 0.5
+  exclude_spike_annotations: true
+  spike_pattern: "xlspike|persyst spike|spikeburst"
+  spike_pad: 0.5
+  hp100_l_freq: 100.0
+  hp100_h_freq: 450.0
+  hp100_min_sfreq: 1024.0
+
+spectral:
+  welch_win: 2.0
+  psd_average: mean
+  fit_range: [1.0, 45.0]
+  fooof:
+    peak_width_limits: [1.0, 12.0]
+    max_n_peaks: 6
+    min_peak_height: 0.1
+    peak_threshold: 2.0
+    aperiodic_mode: fixed
+  bands:
+    delta: [1.0, 4.0]
+    theta: [4.0, 8.0]
+    alpha: [8.0, 13.0]
+    beta: [13.0, 30.0]
+    gamma: [30.0, 45.0]
+  min_r2: 0.8
+  min_epochs: 25
+
+stats:
+  primary_metrics: [periodic_auc, max_peak_pw, n_peaks, pp_theta, pp_alpha, pp_beta, exponent, rms_hp100]
+  exclude_regions: [WM, Unknown, Outside, VS_NAcc]
+  reference_region: CM
+
+plotting:
+  # Optional list of subject IDs for single-subject exemplar PSD grids; null auto-selects top-coverage subjects.
+  exemplar_patients: null
